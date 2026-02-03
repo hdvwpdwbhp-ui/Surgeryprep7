@@ -1,0 +1,2417 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OP-Vorbereitung Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding-bottom: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .back-button {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #667eea;
+            padding: 5px 10px;
+            display: none;
+        }
+
+        .back-button.visible {
+            display: block;
+        }
+
+        .header-title {
+            flex: 1;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .menu-button {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #667eea;
+            padding: 5px 10px;
+        }
+
+        .dropdown-menu {
+            position: fixed;
+            top: 60px;
+            right: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            display: none;
+            min-width: 250px;
+            z-index: 999;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .dropdown-menu.active {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dropdown-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: background 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background: #f8f9ff;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-icon {
+            font-size: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="time"],
+        input[type="number"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .button-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .button-secondary:hover {
+            background: #e0e0e0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .button-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .feature-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .feature-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .list-item {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .list-item-content {
+            flex: 1;
+        }
+
+        .list-item-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .list-item-subtitle {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .list-item-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-button {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px 10px;
+            color: #667eea;
+            width: auto;
+            margin: 0;
+        }
+
+        .icon-button:hover {
+            transform: scale(1.1);
+        }
+
+        .icon-button.delete {
+            color: #f5576c;
+        }
+
+        .upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-bottom: 15px;
+        }
+
+        .upload-area:hover {
+            background: #f8f9ff;
+        }
+
+        .upload-area input[type="file"] {
+            display: none;
+        }
+
+        .image-preview {
+            width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            aspect-ratio: 1;
+            cursor: pointer;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .gallery-item-delete {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(245, 87, 108, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .recording-button {
+            background: #f5576c;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            font-size: 32px;
+        }
+
+        .recording-button.recording {
+            animation: pulse 1.5s infinite;
+            background: #ff1744;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(245, 87, 108, 0.7);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 15px rgba(245, 87, 108, 0);
+            }
+        }
+
+        .chart-container {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 8px;
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto !important;
+        }
+
+        .checklist-item {
+            background: #f8f9ff;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checklist-item.checked {
+            background: #e8f5e9;
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .tab-button {
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .tab-button.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .welcome-screen {
+            text-align: center;
+            color: white;
+            padding: 40px 20px;
+        }
+
+        .welcome-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .welcome-subtitle {
+            font-size: 18px;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+
+        .pain-scale {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            gap: 5px;
+        }
+
+        .pain-scale-item {
+            flex: 1;
+            padding: 15px 5px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .pain-scale-item:hover {
+            border-color: #667eea;
+        }
+
+        .pain-scale-item.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .status-upcoming {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status-today {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .status-passed {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .feature-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .pain-scale {
+                flex-wrap: wrap;
+            }
+            
+            .pain-scale-item {
+                min-width: 45px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <button class="back-button" id="backButton" onclick="goBack()">←</button>
+        <div class="header-title" id="headerTitle">OP-Vorbereitung</div>
+        <button class="menu-button" onclick="toggleMenu()">☰</button>
+    </div>
+
+    <!-- Dropdown Menu -->
+    <div class="dropdown-menu" id="dropdownMenu">
+        <div class="dropdown-item" onclick="navigateTo('home')">
+            <span class="dropdown-icon">🏠</span>
+            <span>Startseite</span>
+        </div>
+        <div class="dropdown-item" onclick="navigateTo('info')">
+            <span class="dropdown-icon">ℹ️</span>
+            <span>OP-Informationen</span>
+        </div>
+        <div class="dropdown-item" onclick="navigateTo('documents')">
+            <span class="dropdown-icon">📁</span>
+            <span>Dokumente & Fotos</span>
+        </div>
+        <div class="dropdown-item" onclick="navigateTo('voice')">
+            <span class="dropdown-icon">🎙️</span>
+            <span>Sprachaufnahmen</span>
+        </div>
+        <div class="dropdown-item" onclick="navigateTo('consent')">
+            <span class="dropdown-icon">📄</span>
+            <span>OP-Aufklärungen</span>
+        </div>
+        <div class="dropdown-item" onclick="navigateTo('pain')">
+            <span class="dropdown-icon">📊</span>
+            <span>Schmerzdokumentation</span>
+        </div>
+        <div class="dropdown-item" onclick="navigateTo('vitals')">
+            <span class="dropdown-icon">❤️</span>
+            <span>Vitalwerte</span>
+        </div>
+        <div class="dropdown-item" onclick="navigateTo('checklist')">
+            <span class="dropdown-icon">✅</span>
+            <span>Packlisten</span>
+        </div>
+        <div class="dropdown-item" onclick="navigateTo('appointments')">
+            <span class="dropdown-icon">📅</span>
+            <span>Termine</span>
+        </div>
+        <div class="dropdown-item" onclick="navigateTo('notes')">
+            <span class="dropdown-icon">📝</span>
+            <span>Notizen</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Home Screen -->
+        <div id="home" class="screen active">
+            <div class="welcome-screen">
+                <div class="welcome-title">Willkommen</div>
+                <div class="welcome-subtitle">Deine persönliche OP-Vorbereitung</div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">Schnellzugriff</div>
+                <div class="feature-grid">
+                    <div class="feature-card" onclick="navigateTo('info')">
+                        <div class="feature-icon">ℹ️</div>
+                        <div class="feature-title">OP-Info</div>
+                    </div>
+                    <div class="feature-card" onclick="navigateTo('documents')">
+                        <div class="feature-icon">📁</div>
+                        <div class="feature-title">Dokumente</div>
+                    </div>
+                    <div class="feature-card" onclick="navigateTo('voice')">
+                        <div class="feature-icon">🎙️</div>
+                        <div class="feature-title">Sprache</div>
+                    </div>
+                    <div class="feature-card" onclick="navigateTo('consent')">
+                        <div class="feature-icon">📄</div>
+                        <div class="feature-title">Aufklärungen</div>
+                    </div>
+                    <div class="feature-card" onclick="navigateTo('pain')">
+                        <div class="feature-icon">📊</div>
+                        <div class="feature-title">Schmerzen</div>
+                    </div>
+                    <div class="feature-card" onclick="navigateTo('vitals')">
+                        <div class="feature-icon">❤️</div>
+                        <div class="feature-title">Vitalwerte</div>
+                    </div>
+                    <div class="feature-card" onclick="navigateTo('checklist')">
+                        <div class="feature-icon">✅</div>
+                        <div class="feature-title">Packlisten</div>
+                    </div>
+                    <div class="feature-card" onclick="navigateTo('appointments')">
+                        <div class="feature-icon">📅</div>
+                        <div class="feature-title">Termine</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- OP Info Screen -->
+        <div id="info" class="screen">
+            <div class="card">
+                <div class="card-title">OP-Informationen</div>
+                <div class="input-group">
+                    <label>Art der Operation</label>
+                    <input type="text" id="surgeryType" placeholder="z.B. Knie-Arthroskopie">
+                </div>
+                <div class="input-group">
+                    <label>Datum</label>
+                    <input type="date" id="surgeryDate">
+                </div>
+                <div class="input-group">
+                    <label>Uhrzeit</label>
+                    <input type="time" id="surgeryTime">
+                </div>
+                <div class="input-group">
+                    <label>Krankenhaus</label>
+                    <input type="text" id="hospital" placeholder="Name des Krankenhauses">
+                </div>
+                <div class="input-group">
+                    <label>Operateur</label>
+                    <input type="text" id="surgeon" placeholder="Dr. med. ...">
+                </div>
+                <div class="input-group">
+                    <label>Zusätzliche Informationen</label>
+                    <textarea id="additionalInfo" placeholder="Weitere wichtige Informationen..."></textarea>
+                </div>
+                <button onclick="saveSurgeryInfo()">Speichern</button>
+            </div>
+        </div>
+
+        <!-- Documents & Photos Screen -->
+        <div id="documents" class="screen">
+            <div class="card">
+                <div class="card-title">Dokumente & Fotos hochladen</div>
+                <p style="color: #666; margin-bottom: 15px;">Dokumentiere Wunden, Heilungsverlauf und wichtige Unterlagen</p>
+                
+                <div class="upload-area" onclick="document.getElementById('documentUpload').click()">
+                    <input type="file" id="documentUpload" accept="image/*,application/pdf" onchange="uploadDocument(event)">
+                    <div style="font-size: 48px; margin-bottom: 10px;">📁</div>
+                    <div>Tippen zum Hochladen</div>
+                    <div style="font-size: 14px; color: #999; margin-top: 5px;">Fotos oder PDFs</div>
+                </div>
+
+                <div class="input-group">
+                    <label>Beschreibung</label>
+                    <input type="text" id="documentDescription" placeholder="z.B. Wundfoto Tag 3">
+                </div>
+
+                <button onclick="saveDocument()">Dokument speichern</button>
+            </div>
+
+            <div class="card" id="documentsGallery">
+                <div class="card-title">Gespeicherte Dokumente</div>
+                <div class="gallery" id="galleryContainer"></div>
+            </div>
+        </div>
+
+        <!-- Voice Recordings Screen -->
+        <div id="voice" class="screen">
+            <div class="card">
+                <div class="card-title">Sprachaufnahmen</div>
+                
+                <div class="tab-buttons">
+                    <div class="tab-button active" onclick="switchVoiceTab('speech')">Speech-to-Text</div>
+                    <div class="tab-button" onclick="switchVoiceTab('memo')">Sprachmemo</div>
+                </div>
+
+                <!-- Speech to Text -->
+                <div id="speechToTextTab" class="voice-tab">
+                    <p style="color: #666; margin-bottom: 15px;">Sprich und deine Worte werden automatisch als Text gespeichert</p>
+                    
+                    <button class="recording-button" id="speechButton" onclick="toggleSpeechRecording()">
+                        🎤
+                    </button>
+                    
+                    <div style="text-align: center; margin-bottom: 15px; font-weight: 600; color: #667eea;" id="speechStatus">
+                        Tippen zum Starten
+                    </div>
+
+                    <div class="input-group">
+                        <label>Transkribierter Text</label>
+                        <textarea id="transcribedText" placeholder="Hier erscheint der aufgenommene Text..." rows="6"></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Titel</label>
+                        <input type="text" id="speechTitle" placeholder="z.B. OP-Protokoll Dr. Müller">
+                    </div>
+
+                    <button onclick="saveSpeechText()">Text speichern</button>
+                </div>
+
+                <!-- Voice Memo -->
+                <div id="voiceMemoTab" class="voice-tab" style="display: none;">
+                    <p style="color: #666; margin-bottom: 15px;">Nimm Sprachmemos auf und speichere sie</p>
+                    
+                    <button class="recording-button" id="memoButton" onclick="toggleMemoRecording()">
+                        🎤
+                    </button>
+                    
+                    <div style="text-align: center; margin-bottom: 15px; font-weight: 600; color: #667eea;" id="memoStatus">
+                        Tippen zum Aufnehmen
+                    </div>
+
+                    <div id="audioPlayback" style="margin: 15px 0; display: none;">
+                        <audio id="audioPlayer" controls style="width: 100%;"></audio>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Titel</label>
+                        <input type="text" id="memoTitle" placeholder="z.B. Gespräch mit Arzt">
+                    </div>
+
+                    <button onclick="saveVoiceMemo()">Memo speichern</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Gespeicherte Aufnahmen</div>
+                <div id="voiceRecordingsList"></div>
+            </div>
+        </div>
+
+        <!-- Consent Forms Screen -->
+        <div id="consent" class="screen">
+            <div class="card">
+                <div class="card-title">OP-Aufklärungen fotografieren</div>
+                <p style="color: #666; margin-bottom: 15px;">Fotografiere deine Aufklärungsbögen und speichere sie sicher</p>
+                
+                <div class="upload-area" onclick="document.getElementById('consentUpload').click()">
+                    <input type="file" id="consentUpload" accept="image/*" capture="environment" onchange="uploadConsent(event)">
+                    <div style="font-size: 48px; margin-bottom: 10px;">📷</div>
+                    <div>Aufklärung fotografieren</div>
+                </div>
+
+                <div class="input-group">
+                    <label>Bezeichnung</label>
+                    <input type="text" id="consentTitle" placeholder="z.B. Narkoseaufklärung">
+                </div>
+
+                <button onclick="saveConsent()">Aufklärung speichern</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Gespeicherte Aufklärungen</div>
+                <div class="gallery" id="consentGallery"></div>
+            </div>
+        </div>
+
+        <!-- Pain Documentation Screen -->
+        <div id="pain" class="screen">
+            <div class="card">
+                <div class="card-title">Schmerzdokumentation</div>
+                
+                <div class="tab-buttons">
+                    <div class="tab-button active" onclick="switchPainTab('scale')">Schmerzskala</div>
+                    <div class="tab-button" onclick="switchPainTab('medication')">Schmerzmittel</div>
+                </div>
+
+                <!-- Pain Scale Tab -->
+                <div id="painScaleTab" class="pain-tab">
+                    <p style="color: #666; margin-bottom: 15px;">Dokumentiere deinen aktuellen Schmerzlevel (0 = kein Schmerz, 10 = stärkster Schmerz)</p>
+                    
+                    <div class="pain-scale" id="painScale">
+                        <div class="pain-scale-item" data-value="0">0</div>
+                        <div class="pain-scale-item" data-value="1">1</div>
+                        <div class="pain-scale-item" data-value="2">2</div>
+                        <div class="pain-scale-item" data-value="3">3</div>
+                        <div class="pain-scale-item" data-value="4">4</div>
+                        <div class="pain-scale-item" data-value="5">5</div>
+                        <div class="pain-scale-item" data-value="6">6</div>
+                        <div class="pain-scale-item" data-value="7">7</div>
+                        <div class="pain-scale-item" data-value="8">8</div>
+                        <div class="pain-scale-item" data-value="9">9</div>
+                        <div class="pain-scale-item" data-value="10">10</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Notiz (optional)</label>
+                        <input type="text" id="painNote" placeholder="z.B. Nach Belastung">
+                    </div>
+
+                    <button onclick="savePainLevel()">Schmerz dokumentieren</button>
+
+                    <div class="chart-container">
+                        <canvas id="painChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Medication Tab -->
+                <div id="painMedicationTab" class="pain-tab" style="display: none;">
+                    <p style="color: #666; margin-bottom: 15px;">Dokumentiere deine Schmerzmitteleinnahme</p>
+                    
+                    <div class="input-group">
+                        <label>Medikament</label>
+                        <input type="text" id="medicationName" placeholder="z.B. Ibuprofen 400mg">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Dosierung</label>
+                        <input type="text" id="medicationDose" placeholder="z.B. 1 Tablette">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Zeitpunkt</label>
+                        <input type="datetime-local" id="medicationTime">
+                    </div>
+
+                    <button onclick="saveMedication()">Einnahme dokumentieren</button>
+
+                    <div class="chart-container">
+                        <canvas id="medicationChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Verlauf</div>
+                <div id="painHistoryList"></div>
+            </div>
+        </div>
+
+        <!-- Vitals Screen -->
+        <div id="vitals" class="screen">
+            <div class="card">
+                <div class="card-title">Vitalwerte dokumentieren</div>
+                
+                <div class="input-group">
+                    <label>Blutdruck (systolisch)</label>
+                    <input type="number" id="bloodPressureSys" placeholder="z.B. 120">
+                </div>
+
+                <div class="input-group">
+                    <label>Blutdruck (diastolisch)</label>
+                    <input type="number" id="bloodPressureDia" placeholder="z.B. 80">
+                </div>
+
+                <div class="input-group">
+                    <label>Puls (Schläge/Min)</label>
+                    <input type="number" id="pulse" placeholder="z.B. 72">
+                </div>
+
+                <div class="input-group">
+                    <label>Zeitpunkt</label>
+                    <input type="datetime-local" id="vitalTime">
+                </div>
+
+                <button onclick="saveVitals()">Messung speichern</button>
+
+                <div class="chart-container">
+                    <canvas id="vitalsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Messungen</div>
+                <div id="vitalsHistoryList"></div>
+            </div>
+        </div>
+
+        <!-- Checklist Screen -->
+        <div id="checklist" class="screen">
+            <div class="card">
+                <div class="card-title">Packlisten verwalten</div>
+                
+                <div class="tab-buttons">
+                    <div class="tab-button active" onclick="switchChecklistTab('hospital')">Krankenhaus</div>
+                    <div class="tab-button" onclick="switchChecklistTab('documents')">Dokumente</div>
+                    <div class="tab-button" onclick="switchChecklistTab('custom')">Eigene Listen</div>
+                </div>
+
+                <!-- Hospital Checklist -->
+                <div id="hospitalChecklistTab" class="checklist-tab">
+                    <div style="margin: 15px 0;">
+                        <div class="input-group">
+                            <label>Neues Item hinzufügen</label>
+                            <input type="text" id="hospitalNewItem" placeholder="z.B. Ladekabel">
+                        </div>
+                        <button onclick="addHospitalItem()">Hinzufügen</button>
+                    </div>
+                    <div id="hospitalChecklistItems"></div>
+                </div>
+
+                <!-- Documents Checklist -->
+                <div id="documentsChecklistTab" class="checklist-tab" style="display: none;">
+                    <div style="margin: 15px 0;">
+                        <div class="input-group">
+                            <label>Neues Dokument hinzufügen</label>
+                            <input type="text" id="documentsNewItem" placeholder="z.B. Versicherungskarte">
+                        </div>
+                        <button onclick="addDocumentsItem()">Hinzufügen</button>
+                    </div>
+                    <div id="documentsChecklistItems"></div>
+                </div>
+
+                <!-- Custom Checklists -->
+                <div id="customChecklistTab" class="checklist-tab" style="display: none;">
+                    <div class="input-group">
+                        <label>Name der neuen Liste</label>
+                        <input type="text" id="customListName" placeholder="z.B. Erholungsphase">
+                    </div>
+                    <button onclick="createCustomList()">Liste erstellen</button>
+                    
+                    <div id="customListsContainer" style="margin-top: 20px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Appointments Screen -->
+        <div id="appointments" class="screen">
+            <div class="card">
+                <div class="card-title">Termin hinzufügen</div>
+                
+                <div class="input-group">
+                    <label>Terminart</label>
+                    <input type="text" id="appointmentType" placeholder="z.B. Nachkontrolle">
+                </div>
+
+                <div class="input-group">
+                    <label>Datum</label>
+                    <input type="date" id="appointmentDate">
+                </div>
+
+                <div class="input-group">
+                    <label>Uhrzeit</label>
+                    <input type="time" id="appointmentTime">
+                </div>
+
+                <div class="input-group">
+                    <label>Ort</label>
+                    <input type="text" id="appointmentLocation" placeholder="z.B. Praxis Dr. Müller">
+                </div>
+
+                <div class="input-group">
+                    <label>Notizen</label>
+                    <textarea id="appointmentNotes" placeholder="Wichtige Informationen zum Termin..."></textarea>
+                </div>
+
+                <button onclick="saveAppointment()">Termin speichern</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Kommende Termine</div>
+                <div id="appointmentsList"></div>
+            </div>
+        </div>
+
+        <!-- Notes Screen -->
+        <div id="notes" class="screen">
+            <div class="card">
+                <div class="card-title">Neue Notiz</div>
+                
+                <div class="input-group">
+                    <label>Titel</label>
+                    <input type="text" id="noteTitle" placeholder="Titel der Notiz">
+                </div>
+
+                <div class="input-group">
+                    <label>Notiz</label>
+                    <textarea id="noteContent" placeholder="Deine Gedanken und Informationen..."></textarea>
+                </div>
+
+                <button onclick="saveNote()">Notiz speichern</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Gespeicherte Notizen</div>
+                <div id="notesList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Global variables
+        let currentScreen = 'home';
+        let selectedPainLevel = null;
+        let currentDocument = null;
+        let currentConsent = null;
+        let speechRecognition = null;
+        let isRecordingSpeech = false;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let currentAudioBlob = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAllData();
+            initializeSpeechRecognition();
+            initializePainScale();
+            initializeDateTime();
+            renderChecklists();
+        });
+
+        // Navigation
+        function navigateTo(screen) {
+            // Hide current screen
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            
+            // Show new screen
+            document.getElementById(screen).classList.add('active');
+            currentScreen = screen;
+            
+            // Update header
+            updateHeader(screen);
+            
+            // Close menu
+            document.getElementById('dropdownMenu').classList.remove('active');
+            
+            // Load data for screen
+            loadScreenData(screen);
+        }
+
+        function updateHeader(screen) {
+            const titles = {
+                'home': 'OP-Vorbereitung',
+                'info': 'OP-Informationen',
+                'documents': 'Dokumente & Fotos',
+                'voice': 'Sprachaufnahmen',
+                'consent': 'OP-Aufklärungen',
+                'pain': 'Schmerzdokumentation',
+                'vitals': 'Vitalwerte',
+                'checklist': 'Packlisten',
+                'appointments': 'Termine',
+                'notes': 'Notizen'
+            };
+            
+            document.getElementById('headerTitle').textContent = titles[screen] || 'OP-Vorbereitung';
+            
+            // Show/hide back button
+            const backButton = document.getElementById('backButton');
+            if (screen === 'home') {
+                backButton.classList.remove('visible');
+            } else {
+                backButton.classList.add('visible');
+            }
+        }
+
+        function goBack() {
+            navigateTo('home');
+        }
+
+        function toggleMenu() {
+            const menu = document.getElementById('dropdownMenu');
+            menu.classList.toggle('active');
+        }
+
+        // Close menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('dropdownMenu');
+            const menuButton = document.querySelector('.menu-button');
+            
+            if (!menu.contains(event.target) && !menuButton.contains(event.target)) {
+                menu.classList.remove('active');
+            }
+        });
+
+        // OP Info Functions
+        function saveSurgeryInfo() {
+            const info = {
+                type: document.getElementById('surgeryType').value,
+                date: document.getElementById('surgeryDate').value,
+                time: document.getElementById('surgeryTime').value,
+                hospital: document.getElementById('hospital').value,
+                surgeon: document.getElementById('surgeon').value,
+                additionalInfo: document.getElementById('additionalInfo').value
+            };
+            
+            localStorage.setItem('surgeryInfo', JSON.stringify(info));
+            showNotification('✅ OP-Informationen gespeichert');
+        }
+
+        function loadSurgeryInfo() {
+            const info = JSON.parse(localStorage.getItem('surgeryInfo') || '{}');
+            
+            document.getElementById('surgeryType').value = info.type || '';
+            document.getElementById('surgeryDate').value = info.date || '';
+            document.getElementById('surgeryTime').value = info.time || '';
+            document.getElementById('hospital').value = info.hospital || '';
+            document.getElementById('surgeon').value = info.surgeon || '';
+            document.getElementById('additionalInfo').value = info.additionalInfo || '';
+        }
+
+        // Documents Functions
+        function uploadDocument(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentDocument = e.target.result;
+                    showNotification('📁 Dokument hochgeladen');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function saveDocument() {
+            if (!currentDocument) {
+                showNotification('⚠️ Bitte erst ein Dokument hochladen');
+                return;
+            }
+            
+            const description = document.getElementById('documentDescription').value || 'Dokument';
+            const documents = JSON.parse(localStorage.getItem('documents') || '[]');
+            
+            documents.push({
+                id: Date.now(),
+                data: currentDocument,
+                description: description,
+                date: new Date().toISOString()
+            });
+            
+            localStorage.setItem('documents', JSON.stringify(documents));
+            document.getElementById('documentDescription').value = '';
+            currentDocument = null;
+            document.getElementById('documentUpload').value = '';
+            
+            loadDocuments();
+            showNotification('✅ Dokument gespeichert');
+        }
+
+        function loadDocuments() {
+            const documents = JSON.parse(localStorage.getItem('documents') || '[]');
+            const container = document.getElementById('galleryContainer');
+            
+            if (documents.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📁</div><div>Noch keine Dokumente</div></div>';
+                return;
+            }
+            
+            container.innerHTML = documents.map(doc => `
+                <div class="gallery-item">
+                    <img src="${doc.data}" alt="${doc.description}" onclick="viewImage('${doc.data}', '${doc.description}')">
+                    <button class="gallery-item-delete" onclick="deleteDocument(${doc.id})">×</button>
+                    <div style="padding: 5px; font-size: 12px; background: rgba(0,0,0,0.7); color: white; position: absolute; bottom: 0; left: 0; right: 0;">
+                        ${doc.description}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteDocument(id) {
+            if (confirm('Dokument wirklich löschen?')) {
+                let documents = JSON.parse(localStorage.getItem('documents') || '[]');
+                documents = documents.filter(doc => doc.id !== id);
+                localStorage.setItem('documents', JSON.stringify(documents));
+                loadDocuments();
+                showNotification('🗑️ Dokument gelöscht');
+            }
+        }
+
+        // Consent Functions
+        function uploadConsent(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentConsent = e.target.result;
+                    showNotification('📷 Aufklärung fotografiert');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function saveConsent() {
+            if (!currentConsent) {
+                showNotification('⚠️ Bitte erst eine Aufklärung fotografieren');
+                return;
+            }
+            
+            const title = document.getElementById('consentTitle').value || 'Aufklärung';
+            const consents = JSON.parse(localStorage.getItem('consents') || '[]');
+            
+            consents.push({
+                id: Date.now(),
+                data: currentConsent,
+                title: title,
+                date: new Date().toISOString()
+            });
+            
+            localStorage.setItem('consents', JSON.stringify(consents));
+            document.getElementById('consentTitle').value = '';
+            currentConsent = null;
+            document.getElementById('consentUpload').value = '';
+            
+            loadConsents();
+            showNotification('✅ Aufklärung gespeichert');
+        }
+
+        function loadConsents() {
+            const consents = JSON.parse(localStorage.getItem('consents') || '[]');
+            const container = document.getElementById('consentGallery');
+            
+            if (consents.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📄</div><div>Noch keine Aufklärungen</div></div>';
+                return;
+            }
+            
+            container.innerHTML = consents.map(consent => `
+                <div class="gallery-item">
+                    <img src="${consent.data}" alt="${consent.title}" onclick="viewImage('${consent.data}', '${consent.title}')">
+                    <button class="gallery-item-delete" onclick="deleteConsent(${consent.id})">×</button>
+                    <div style="padding: 5px; font-size: 12px; background: rgba(0,0,0,0.7); color: white; position: absolute; bottom: 0; left: 0; right: 0;">
+                        ${consent.title}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteConsent(id) {
+            if (confirm('Aufklärung wirklich löschen?')) {
+                let consents = JSON.parse(localStorage.getItem('consents') || '[]');
+                consents = consents.filter(c => c.id !== id);
+                localStorage.setItem('consents', JSON.stringify(consents));
+                loadConsents();
+                showNotification('🗑️ Aufklärung gelöscht');
+            }
+        }
+
+        function viewImage(src, title) {
+            const win = window.open('', '_blank');
+            win.document.write(`
+                <html>
+                <head><title>${title}</title></head>
+                <body style="margin: 0; display: flex; justify-content: center; align-items: center; background: #000;">
+                    <img src="${src}" style="max-width: 100%; max-height: 100vh;">
+                </body>
+                </html>
+            `);
+        }
+
+        // Voice Functions
+        function switchVoiceTab(tab) {
+            document.querySelectorAll('#voice .tab-button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.getElementById('speechToTextTab').style.display = tab === 'speech' ? 'block' : 'none';
+            document.getElementById('voiceMemoTab').style.display = tab === 'memo' ? 'block' : 'none';
+        }
+
+        function initializeSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                speechRecognition = new SpeechRecognition();
+                speechRecognition.continuous = true;
+                speechRecognition.interimResults = true;
+                speechRecognition.lang = 'de-DE';
+                
+                speechRecognition.onresult = function(event) {
+                    let finalTranscript = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        if (event.results[i].isFinal) {
+                            finalTranscript += event.results[i][0].transcript + ' ';
+                        }
+                    }
+                    if (finalTranscript) {
+                        const current = document.getElementById('transcribedText').value;
+                        document.getElementById('transcribedText').value = current + finalTranscript;
+                    }
+                };
+                
+                speechRecognition.onerror = function(event) {
+                    console.error('Speech recognition error:', event.error);
+                    isRecordingSpeech = false;
+                    updateSpeechButton();
+                };
+            }
+        }
+
+        function toggleSpeechRecording() {
+            if (!speechRecognition) {
+                showNotification('⚠️ Spracherkennung wird nicht unterstützt');
+                return;
+            }
+            
+            if (isRecordingSpeech) {
+                speechRecognition.stop();
+                isRecordingSpeech = false;
+            } else {
+                speechRecognition.start();
+                isRecordingSpeech = true;
+            }
+            
+            updateSpeechButton();
+        }
+
+        function updateSpeechButton() {
+            const button = document.getElementById('speechButton');
+            const status = document.getElementById('speechStatus');
+            
+            if (isRecordingSpeech) {
+                button.classList.add('recording');
+                status.textContent = 'Aufnahme läuft...';
+            } else {
+                button.classList.remove('recording');
+                status.textContent = 'Tippen zum Starten';
+            }
+        }
+
+        function saveSpeechText() {
+            const text = document.getElementById('transcribedText').value;
+            const title = document.getElementById('speechTitle').value || 'Sprachaufnahme';
+            
+            if (!text) {
+                showNotification('⚠️ Kein Text vorhanden');
+                return;
+            }
+            
+            const recordings = JSON.parse(localStorage.getItem('voiceRecordings') || '[]');
+            recordings.push({
+                id: Date.now(),
+                type: 'speech',
+                title: title,
+                text: text,
+                date: new Date().toISOString()
+            });
+            
+            localStorage.setItem('voiceRecordings', JSON.stringify(recordings));
+            
+            document.getElementById('transcribedText').value = '';
+            document.getElementById('speechTitle').value = '';
+            
+            loadVoiceRecordings();
+            showNotification('✅ Text gespeichert');
+        }
+
+        async function toggleMemoRecording() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showNotification('⚠️ Audioaufnahme wird nicht unterstützt');
+                return;
+            }
+            
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+            } else {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+                    
+                    mediaRecorder.ondataavailable = function(event) {
+                        audioChunks.push(event.data);
+                    };
+                    
+                    mediaRecorder.onstop = function() {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                        currentAudioBlob = audioBlob;
+                        const audioUrl = URL.createObjectURL(audioBlob);
+                        document.getElementById('audioPlayer').src = audioUrl;
+                        document.getElementById('audioPlayback').style.display = 'block';
+                        updateMemoButton(false);
+                        stream.getTracks().forEach(track => track.stop());
+                    };
+                    
+                    mediaRecorder.start();
+                    updateMemoButton(true);
+                } catch (error) {
+                    showNotification('⚠️ Mikrofon-Zugriff verweigert');
+                }
+            }
+        }
+
+        function updateMemoButton(isRecording) {
+            const button = document.getElementById('memoButton');
+            const status = document.getElementById('memoStatus');
+            
+            if (isRecording) {
+                button.classList.add('recording');
+                status.textContent = 'Aufnahme läuft... (Tippen zum Stoppen)';
+            } else {
+                button.classList.remove('recording');
+                status.textContent = 'Tippen zum Aufnehmen';
+            }
+        }
+
+        function saveVoiceMemo() {
+            if (!currentAudioBlob) {
+                showNotification('⚠️ Bitte erst eine Aufnahme machen');
+                return;
+            }
+            
+            const title = document.getElementById('memoTitle').value || 'Sprachmemo';
+            const reader = new FileReader();
+            
+            reader.onload = function() {
+                const recordings = JSON.parse(localStorage.getItem('voiceRecordings') || '[]');
+                recordings.push({
+                    id: Date.now(),
+                    type: 'memo',
+                    title: title,
+                    audio: reader.result,
+                    date: new Date().toISOString()
+                });
+                
+                localStorage.setItem('voiceRecordings', JSON.stringify(recordings));
+                
+                document.getElementById('memoTitle').value = '';
+                document.getElementById('audioPlayback').style.display = 'none';
+                currentAudioBlob = null;
+                
+                loadVoiceRecordings();
+                showNotification('✅ Memo gespeichert');
+            };
+            
+            reader.readAsDataURL(currentAudioBlob);
+        }
+
+        function loadVoiceRecordings() {
+            const recordings = JSON.parse(localStorage.getItem('voiceRecordings') || '[]');
+            const container = document.getElementById('voiceRecordingsList');
+            
+            if (recordings.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🎙️</div><div>Noch keine Aufnahmen</div></div>';
+                return;
+            }
+            
+            container.innerHTML = recordings.map(rec => `
+                <div class="list-item">
+                    <div class="list-item-content">
+                        <div class="list-item-title">${rec.title}</div>
+                        <div class="list-item-subtitle">
+                            ${rec.type === 'speech' ? '📝 Speech-to-Text' : '🎙️ Sprachmemo'} • 
+                            ${new Date(rec.date).toLocaleDateString('de-DE')}
+                        </div>
+                        ${rec.type === 'speech' ? `<div style="margin-top: 8px; font-size: 14px;">${rec.text.substring(0, 100)}...</div>` : ''}
+                        ${rec.type === 'memo' ? `<audio controls style="width: 100%; margin-top: 8px;"><source src="${rec.audio}" type="audio/wav"></audio>` : ''}
+                    </div>
+                    <div class="list-item-actions">
+                        <button class="icon-button delete" onclick="deleteVoiceRecording(${rec.id})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteVoiceRecording(id) {
+            if (confirm('Aufnahme wirklich löschen?')) {
+                let recordings = JSON.parse(localStorage.getItem('voiceRecordings') || '[]');
+                recordings = recordings.filter(rec => rec.id !== id);
+                localStorage.setItem('voiceRecordings', JSON.stringify(recordings));
+                loadVoiceRecordings();
+                showNotification('🗑️ Aufnahme gelöscht');
+            }
+        }
+
+        // Pain Functions
+        function switchPainTab(tab) {
+            document.querySelectorAll('#pain .tab-button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.getElementById('painScaleTab').style.display = tab === 'scale' ? 'block' : 'none';
+            document.getElementById('painMedicationTab').style.display = tab === 'medication' ? 'block' : 'none';
+        }
+
+        function initializePainScale() {
+            document.querySelectorAll('.pain-scale-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    document.querySelectorAll('.pain-scale-item').forEach(i => i.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedPainLevel = parseInt(this.dataset.value);
+                });
+            });
+        }
+
+        function savePainLevel() {
+            if (selectedPainLevel === null) {
+                showNotification('⚠️ Bitte einen Schmerzlevel auswählen');
+                return;
+            }
+            
+            const note = document.getElementById('painNote').value;
+            const painData = JSON.parse(localStorage.getItem('painData') || '[]');
+            
+            painData.push({
+                id: Date.now(),
+                level: selectedPainLevel,
+                note: note,
+                date: new Date().toISOString()
+            });
+            
+            localStorage.setItem('painData', JSON.stringify(painData));
+            
+            document.getElementById('painNote').value = '';
+            document.querySelectorAll('.pain-scale-item').forEach(i => i.classList.remove('selected'));
+            selectedPainLevel = null;
+            
+            loadPainHistory();
+            updatePainChart();
+            showNotification('✅ Schmerz dokumentiert');
+        }
+
+        function loadPainHistory() {
+            const painData = JSON.parse(localStorage.getItem('painData') || '[]');
+            const medicationData = JSON.parse(localStorage.getItem('medicationData') || '[]');
+            const container = document.getElementById('painHistoryList');
+            
+            const combined = [
+                ...painData.map(p => ({ ...p, type: 'pain' })),
+                ...medicationData.map(m => ({ ...m, type: 'medication' }))
+            ].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            if (combined.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📊</div><div>Noch keine Einträge</div></div>';
+                return;
+            }
+            
+            container.innerHTML = combined.map(item => {
+                if (item.type === 'pain') {
+                    return `
+                        <div class="list-item">
+                            <div class="list-item-content">
+                                <div class="list-item-title">Schmerzlevel: ${item.level}/10</div>
+                                <div class="list-item-subtitle">
+                                    ${new Date(item.date).toLocaleString('de-DE')}
+                                    ${item.note ? ' • ' + item.note : ''}
+                                </div>
+                            </div>
+                            <div class="list-item-actions">
+                                <button class="icon-button delete" onclick="deletePainEntry(${item.id})">🗑️</button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="list-item">
+                            <div class="list-item-content">
+                                <div class="list-item-title">${item.name} - ${item.dose}</div>
+                                <div class="list-item-subtitle">
+                                    ${new Date(item.time).toLocaleString('de-DE')}
+                                </div>
+                            </div>
+                            <div class="list-item-actions">
+                                <button class="icon-button delete" onclick="deleteMedicationEntry(${item.id})">🗑️</button>
+                            </div>
+                        </div>
+                    `;
+                }
+            }).join('');
+        }
+
+        function deletePainEntry(id) {
+            let painData = JSON.parse(localStorage.getItem('painData') || '[]');
+            painData = painData.filter(p => p.id !== id);
+            localStorage.setItem('painData', JSON.stringify(painData));
+            loadPainHistory();
+            updatePainChart();
+            showNotification('🗑️ Eintrag gelöscht');
+        }
+
+        function saveMedication() {
+            const name = document.getElementById('medicationName').value;
+            const dose = document.getElementById('medicationDose').value;
+            const time = document.getElementById('medicationTime').value;
+            
+            if (!name || !dose || !time) {
+                showNotification('⚠️ Bitte alle Felder ausfüllen');
+                return;
+            }
+            
+            const medicationData = JSON.parse(localStorage.getItem('medicationData') || '[]');
+            
+            medicationData.push({
+                id: Date.now(),
+                name: name,
+                dose: dose,
+                time: time,
+                date: time
+            });
+            
+            localStorage.setItem('medicationData', JSON.stringify(medicationData));
+            
+            document.getElementById('medicationName').value = '';
+            document.getElementById('medicationDose').value = '';
+            document.getElementById('medicationTime').value = '';
+            
+            loadPainHistory();
+            updateMedicationChart();
+            showNotification('✅ Einnahme dokumentiert');
+        }
+
+        function deleteMedicationEntry(id) {
+            let medicationData = JSON.parse(localStorage.getItem('medicationData') || '[]');
+            medicationData = medicationData.filter(m => m.id !== id);
+            localStorage.setItem('medicationData', JSON.stringify(medicationData));
+            loadPainHistory();
+            updateMedicationChart();
+            showNotification('🗑️ Eintrag gelöscht');
+        }
+
+        let painChart = null;
+        function updatePainChart() {
+            const painData = JSON.parse(localStorage.getItem('painData') || '[]').sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            const ctx = document.getElementById('painChart').getContext('2d');
+            
+            if (painChart) {
+                painChart.destroy();
+            }
+            
+            painChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: painData.map(p => new Date(p.date).toLocaleDateString('de-DE')),
+                    datasets: [{
+                        label: 'Schmerzlevel',
+                        data: painData.map(p => p.level),
+                        borderColor: '#f5576c',
+                        backgroundColor: 'rgba(245, 87, 108, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 10,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    }
+                }
+            });
+        }
+
+        let medicationChart = null;
+        function updateMedicationChart() {
+            const medicationData = JSON.parse(localStorage.getItem('medicationData') || '[]').sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            const ctx = document.getElementById('medicationChart').getContext('2d');
+            
+            if (medicationChart) {
+                medicationChart.destroy();
+            }
+            
+            // Group by medication name
+            const grouped = {};
+            medicationData.forEach(m => {
+                if (!grouped[m.name]) {
+                    grouped[m.name] = [];
+                }
+                grouped[m.name].push(m);
+            });
+            
+            const datasets = Object.keys(grouped).map((name, index) => {
+                const colors = ['#667eea', '#f5576c', '#4ecdc4', '#ffa07a', '#98d8c8'];
+                return {
+                    label: name,
+                    data: grouped[name].map(() => 1),
+                    backgroundColor: colors[index % colors.length],
+                    borderColor: colors[index % colors.length],
+                    borderWidth: 1
+                };
+            });
+            
+            medicationChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: medicationData.map(m => new Date(m.date).toLocaleDateString('de-DE')),
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    }
+                }
+            });
+        }
+
+        // Vitals Functions
+        function saveVitals() {
+            const sys = document.getElementById('bloodPressureSys').value;
+            const dia = document.getElementById('bloodPressureDia').value;
+            const pulse = document.getElementById('pulse').value;
+            const time = document.getElementById('vitalTime').value;
+            
+            if (!sys || !dia || !pulse || !time) {
+                showNotification('⚠️ Bitte alle Felder ausfüllen');
+                return;
+            }
+            
+            const vitalsData = JSON.parse(localStorage.getItem('vitalsData') || '[]');
+            
+            vitalsData.push({
+                id: Date.now(),
+                sys: parseInt(sys),
+                dia: parseInt(dia),
+                pulse: parseInt(pulse),
+                time: time,
+                date: time
+            });
+            
+            localStorage.setItem('vitalsData', JSON.stringify(vitalsData));
+            
+            document.getElementById('bloodPressureSys').value = '';
+            document.getElementById('bloodPressureDia').value = '';
+            document.getElementById('pulse').value = '';
+            document.getElementById('vitalTime').value = '';
+            
+            loadVitalsHistory();
+            updateVitalsChart();
+            showNotification('✅ Messung gespeichert');
+        }
+
+        function loadVitalsHistory() {
+            const vitalsData = JSON.parse(localStorage.getItem('vitalsData') || '[]').sort((a, b) => new Date(b.date) - new Date(a.date));
+            const container = document.getElementById('vitalsHistoryList');
+            
+            if (vitalsData.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">❤️</div><div>Noch keine Messungen</div></div>';
+                return;
+            }
+            
+            container.innerHTML = vitalsData.map(v => `
+                <div class="list-item">
+                    <div class="list-item-content">
+                        <div class="list-item-title">RR: ${v.sys}/${v.dia} mmHg • Puls: ${v.pulse}/min</div>
+                        <div class="list-item-subtitle">
+                            ${new Date(v.date).toLocaleString('de-DE')}
+                        </div>
+                    </div>
+                    <div class="list-item-actions">
+                        <button class="icon-button delete" onclick="deleteVitalsEntry(${v.id})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteVitalsEntry(id) {
+            let vitalsData = JSON.parse(localStorage.getItem('vitalsData') || '[]');
+            vitalsData = vitalsData.filter(v => v.id !== id);
+            localStorage.setItem('vitalsData', JSON.stringify(vitalsData));
+            loadVitalsHistory();
+            updateVitalsChart();
+            showNotification('🗑️ Messung gelöscht');
+        }
+
+        let vitalsChart = null;
+        function updateVitalsChart() {
+            const vitalsData = JSON.parse(localStorage.getItem('vitalsData') || '[]').sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            const ctx = document.getElementById('vitalsChart').getContext('2d');
+            
+            if (vitalsChart) {
+                vitalsChart.destroy();
+            }
+            
+            vitalsChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: vitalsData.map(v => new Date(v.date).toLocaleDateString('de-DE')),
+                    datasets: [
+                        {
+                            label: 'Systolisch',
+                            data: vitalsData.map(v => v.sys),
+                            borderColor: '#f5576c',
+                            backgroundColor: 'rgba(245, 87, 108, 0.1)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Diastolisch',
+                            data: vitalsData.map(v => v.dia),
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Puls',
+                            data: vitalsData.map(v => v.pulse),
+                            borderColor: '#4ecdc4',
+                            backgroundColor: 'rgba(78, 205, 196, 0.1)',
+                            tension: 0.4,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Blutdruck (mmHg)'
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Puls (bpm)'
+                            },
+                            grid: {
+                                drawOnChartArea: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    }
+                }
+            });
+        }
+
+        // Checklist Functions
+        function switchChecklistTab(tab) {
+            document.querySelectorAll('#checklist .tab-button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.getElementById('hospitalChecklistTab').style.display = tab === 'hospital' ? 'block' : 'none';
+            document.getElementById('documentsChecklistTab').style.display = tab === 'documents' ? 'block' : 'none';
+            document.getElementById('customChecklistTab').style.display = tab === 'custom' ? 'block' : 'none';
+        }
+
+        function renderChecklists() {
+            renderHospitalChecklist();
+            renderDocumentsChecklist();
+            renderCustomChecklists();
+        }
+
+        function getDefaultHospitalItems() {
+            return [
+                'Personalausweis',
+                'Versichertenkarte',
+                'Schlafanzug/Nachthemd',
+                'Hausschuhe',
+                'Bademantel',
+                'Handtücher',
+                'Toilettenartikel',
+                'Medikamente (in Originalverpackung)',
+                'Handy & Ladekabel',
+                'Kopfhörer',
+                'Buch/Zeitschrift',
+                'Brille/Kontaktlinsen',
+                'Unterwäsche',
+                'Bequeme Kleidung'
+            ];
+        }
+
+        function getDefaultDocumentsItems() {
+            return [
+                'Einweisungsschein',
+                'Versichertenkarte',
+                'Überweisungen',
+                'Röntgenbilder/MRT',
+                'Laborergebnisse',
+                'Medikamentenplan',
+                'Allergiepass',
+                'Vorsorgevollmacht',
+                'Patientenverfügung'
+            ];
+        }
+
+        function renderHospitalChecklist() {
+            let items = JSON.parse(localStorage.getItem('hospitalChecklist') || 'null');
+            
+            if (!items) {
+                items = getDefaultHospitalItems().map((text, index) => ({
+                    id: Date.now() + index,
+                    text: text,
+                    checked: false
+                }));
+                localStorage.setItem('hospitalChecklist', JSON.stringify(items));
+            }
+            
+            const container = document.getElementById('hospitalChecklistItems');
+            container.innerHTML = items.map(item => `
+                <div class="checklist-item ${item.checked ? 'checked' : ''}">
+                    <input type="checkbox" ${item.checked ? 'checked' : ''} 
+                           onchange="toggleChecklistItem('hospitalChecklist', ${item.id})">
+                    <span style="flex: 1;">${item.text}</span>
+                    <button class="icon-button delete" onclick="deleteChecklistItem('hospitalChecklist', ${item.id})">🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        function renderDocumentsChecklist() {
+            let items = JSON.parse(localStorage.getItem('documentsChecklist') || 'null');
+            
+            if (!items) {
+                items = getDefaultDocumentsItems().map((text, index) => ({
+                    id: Date.now() + index,
+                    text: text,
+                    checked: false
+                }));
+                localStorage.setItem('documentsChecklist', JSON.stringify(items));
+            }
+            
+            const container = document.getElementById('documentsChecklistItems');
+            container.innerHTML = items.map(item => `
+                <div class="checklist-item ${item.checked ? 'checked' : ''}">
+                    <input type="checkbox" ${item.checked ? 'checked' : ''} 
+                           onchange="toggleChecklistItem('documentsChecklist', ${item.id})">
+                    <span style="flex: 1;">${item.text}</span>
+                    <button class="icon-button delete" onclick="deleteChecklistItem('documentsChecklist', ${item.id})">🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        function addHospitalItem() {
+            const input = document.getElementById('hospitalNewItem');
+            const text = input.value.trim();
+            
+            if (!text) {
+                showNotification('⚠️ Bitte einen Text eingeben');
+                return;
+            }
+            
+            const items = JSON.parse(localStorage.getItem('hospitalChecklist') || '[]');
+            items.push({
+                id: Date.now(),
+                text: text,
+                checked: false
+            });
+            
+            localStorage.setItem('hospitalChecklist', JSON.stringify(items));
+            input.value = '';
+            renderHospitalChecklist();
+            showNotification('✅ Item hinzugefügt');
+        }
+
+        function addDocumentsItem() {
+            const input = document.getElementById('documentsNewItem');
+            const text = input.value.trim();
+            
+            if (!text) {
+                showNotification('⚠️ Bitte einen Text eingeben');
+                return;
+            }
+            
+            const items = JSON.parse(localStorage.getItem('documentsChecklist') || '[]');
+            items.push({
+                id: Date.now(),
+                text: text,
+                checked: false
+            });
+            
+            localStorage.setItem('documentsChecklist', JSON.stringify(items));
+            input.value = '';
+            renderDocumentsChecklist();
+            showNotification('✅ Dokument hinzugefügt');
+        }
+
+        function toggleChecklistItem(listName, itemId) {
+            const items = JSON.parse(localStorage.getItem(listName) || '[]');
+            const item = items.find(i => i.id === itemId);
+            if (item) {
+                item.checked = !item.checked;
+                localStorage.setItem(listName, JSON.stringify(items));
+                renderChecklists();
+            }
+        }
+
+        function deleteChecklistItem(listName, itemId) {
+            let items = JSON.parse(localStorage.getItem(listName) || '[]');
+            items = items.filter(i => i.id !== itemId);
+            localStorage.setItem(listName, JSON.stringify(items));
+            renderChecklists();
+            showNotification('🗑️ Item gelöscht');
+        }
+
+        function createCustomList() {
+            const name = document.getElementById('customListName').value.trim();
+            
+            if (!name) {
+                showNotification('⚠️ Bitte einen Namen eingeben');
+                return;
+            }
+            
+            const lists = JSON.parse(localStorage.getItem('customLists') || '[]');
+            lists.push({
+                id: Date.now(),
+                name: name,
+                items: []
+            });
+            
+            localStorage.setItem('customLists', JSON.stringify(lists));
+            document.getElementById('customListName').value = '';
+            renderCustomChecklists();
+            showNotification('✅ Liste erstellt');
+        }
+
+        function renderCustomChecklists() {
+            const lists = JSON.parse(localStorage.getItem('customLists') || '[]');
+            const container = document.getElementById('customListsContainer');
+            
+            if (lists.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📋</div><div>Noch keine eigenen Listen</div></div>';
+                return;
+            }
+            
+            container.innerHTML = lists.map(list => `
+                <div class="card" style="margin-bottom: 15px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <div class="card-title" style="margin: 0;">${list.name}</div>
+                        <button class="icon-button delete" onclick="deleteCustomList(${list.id})">🗑️</button>
+                    </div>
+                    
+                    <div class="input-group">
+                        <input type="text" id="customItem${list.id}" placeholder="Neues Item hinzufügen">
+                    </div>
+                    <button onclick="addCustomListItem(${list.id})">Hinzufügen</button>
+                    
+                    <div style="margin-top: 15px;">
+                        ${list.items.map(item => `
+                            <div class="checklist-item ${item.checked ? 'checked' : ''}">
+                                <input type="checkbox" ${item.checked ? 'checked' : ''} 
+                                       onchange="toggleCustomListItem(${list.id}, ${item.id})">
+                                <span style="flex: 1;">${item.text}</span>
+                                <button class="icon-button delete" onclick="deleteCustomListItem(${list.id}, ${item.id})">🗑️</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addCustomListItem(listId) {
+            const input = document.getElementById('customItem' + listId);
+            const text = input.value.trim();
+            
+            if (!text) {
+                showNotification('⚠️ Bitte einen Text eingeben');
+                return;
+            }
+            
+            const lists = JSON.parse(localStorage.getItem('customLists') || '[]');
+            const list = lists.find(l => l.id === listId);
+            
+            if (list) {
+                list.items.push({
+                    id: Date.now(),
+                    text: text,
+                    checked: false
+                });
+                localStorage.setItem('customLists', JSON.stringify(lists));
+                renderCustomChecklists();
+                showNotification('✅ Item hinzugefügt');
+            }
+        }
+
+        function toggleCustomListItem(listId, itemId) {
+            const lists = JSON.parse(localStorage.getItem('customLists') || '[]');
+            const list = lists.find(l => l.id === listId);
+            
+            if (list) {
+                const item = list.items.find(i => i.id === itemId);
+                if (item) {
+                    item.checked = !item.checked;
+                    localStorage.setItem('customLists', JSON.stringify(lists));
+                    renderCustomChecklists();
+                }
+            }
+        }
+
+        function deleteCustomListItem(listId, itemId) {
+            const lists = JSON.parse(localStorage.getItem('customLists') || '[]');
+            const list = lists.find(l => l.id === listId);
+            
+            if (list) {
+                list.items = list.items.filter(i => i.id !== itemId);
+                localStorage.setItem('customLists', JSON.stringify(lists));
+                renderCustomChecklists();
+                showNotification('🗑️ Item gelöscht');
+            }
+        }
+
+        function deleteCustomList(listId) {
+            if (confirm('Liste wirklich löschen?')) {
+                let lists = JSON.parse(localStorage.getItem('customLists') || '[]');
+                lists = lists.filter(l => l.id !== listId);
+                localStorage.setItem('customLists', JSON.stringify(lists));
+                renderCustomChecklists();
+                showNotification('🗑️ Liste gelöscht');
+            }
+        }
+
+        // Appointments Functions
+        function saveAppointment() {
+            const type = document.getElementById('appointmentType').value;
+            const date = document.getElementById('appointmentDate').value;
+            const time = document.getElementById('appointmentTime').value;
+            const location = document.getElementById('appointmentLocation').value;
+            const notes = document.getElementById('appointmentNotes').value;
+            
+            if (!type || !date || !time || !location) {
+                showNotification('⚠️ Bitte alle Pflichtfelder ausfüllen');
+                return;
+            }
+            
+            const appointments = JSON.parse(localStorage.getItem('appointments') || '[]');
+            
+            appointments.push({
+                id: Date.now(),
+                type: type,
+                date: date,
+                time: time,
+                location: location,
+                notes: notes,
+                datetime: date + 'T' + time
+            });
+            
+            localStorage.setItem('appointments', JSON.stringify(appointments));
+            
+            document.getElementById('appointmentType').value = '';
+            document.getElementById('appointmentDate').value = '';
+            document.getElementById('appointmentTime').value = '';
+            document.getElementById('appointmentLocation').value = '';
+            document.getElementById('appointmentNotes').value = '';
+            
+            loadAppointments();
+            showNotification('✅ Termin gespeichert');
+        }
+
+        function loadAppointments() {
+            const appointments = JSON.parse(localStorage.getItem('appointments') || '[]')
+                .sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+            const container = document.getElementById('appointmentsList');
+            
+            if (appointments.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📅</div><div>Noch keine Termine</div></div>';
+                return;
+            }
+            
+            const now = new Date();
+            
+            container.innerHTML = appointments.map(apt => {
+                const aptDate = new Date(apt.datetime);
+                const isToday = aptDate.toDateString() === now.toDateString();
+                const isPast = aptDate < now;
+                
+                let statusClass = 'status-upcoming';
+                let statusText = 'Bevorstehend';
+                
+                if (isToday) {
+                    statusClass = 'status-today';
+                    statusText = 'Heute';
+                } else if (isPast) {
+                    statusClass = 'status-passed';
+                    statusText = 'Vergangen';
+                }
+                
+                return `
+                    <div class="list-item">
+                        <div class="list-item-content">
+                            <div class="list-item-title">${apt.type}</div>
+                            <div class="list-item-subtitle">
+                                📅 ${new Date(apt.datetime).toLocaleDateString('de-DE')} um ${apt.time} Uhr<br>
+                                📍 ${apt.location}
+                                ${apt.notes ? '<br>📝 ' + apt.notes : ''}
+                            </div>
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="list-item-actions">
+                            <button class="icon-button delete" onclick="deleteAppointment(${apt.id})">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteAppointment(id) {
+            if (confirm('Termin wirklich löschen?')) {
+                let appointments = JSON.parse(localStorage.getItem('appointments') || '[]');
+                appointments = appointments.filter(a => a.id !== id);
+                localStorage.setItem('appointments', JSON.stringify(appointments));
+                loadAppointments();
+                showNotification('🗑️ Termin gelöscht');
+            }
+        }
+
+        // Notes Functions
+        function saveNote() {
+            const title = document.getElementById('noteTitle').value;
+            const content = document.getElementById('noteContent').value;
+            
+            if (!title || !content) {
+                showNotification('⚠️ Bitte Titel und Inhalt eingeben');
+                return;
+            }
+            
+            const notes = JSON.parse(localStorage.getItem('notes') || '[]');
+            
+            notes.push({
+                id: Date.now(),
+                title: title,
+                content: content,
+                date: new Date().toISOString()
+            });
+            
+            localStorage.setItem('notes', JSON.stringify(notes));
+            
+            document.getElementById('noteTitle').value = '';
+            document.getElementById('noteContent').value = '';
+            
+            loadNotes();
+            showNotification('✅ Notiz gespeichert');
+        }
+
+        function loadNotes() {
+            const notes = JSON.parse(localStorage.getItem('notes') || '[]')
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+            const container = document.getElementById('notesList');
+            
+            if (notes.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📝</div><div>Noch keine Notizen</div></div>';
+                return;
+            }
+            
+            container.innerHTML = notes.map(note => `
+                <div class="list-item">
+                    <div class="list-item-content">
+                        <div class="list-item-title">${note.title}</div>
+                        <div class="list-item-subtitle">
+                            ${new Date(note.date).toLocaleDateString('de-DE')}
+                        </div>
+                        <div style="margin-top: 8px; font-size: 14px;">${note.content}</div>
+                    </div>
+                    <div class="list-item-actions">
+                        <button class="icon-button delete" onclick="deleteNote(${note.id})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteNote(id) {
+            if (confirm('Notiz wirklich löschen?')) {
+                let notes = JSON.parse(localStorage.getItem('notes') || '[]');
+                notes = notes.filter(n => n.id !== id);
+                localStorage.setItem('notes', JSON.stringify(notes));
+                loadNotes();
+                showNotification('🗑️ Notiz gelöscht');
+            }
+        }
+
+        // Utility Functions
+        function initializeDateTime() {
+            const now = new Date();
+            const dateStr = now.toISOString().split('T')[0];
+            const timeStr = now.toTimeString().slice(0, 5);
+            const datetimeStr = now.toISOString().slice(0, 16);
+            
+            // Set default dates
+            setTimeout(() => {
+                if (document.getElementById('medicationTime')) {
+                    document.getElementById('medicationTime').value = datetimeStr;
+                }
+                if (document.getElementById('vitalTime')) {
+                    document.getElementById('vitalTime').value = datetimeStr;
+                }
+            }, 100);
+        }
+
+        function loadScreenData(screen) {
+            switch(screen) {
+                case 'info':
+                    loadSurgeryInfo();
+                    break;
+                case 'documents':
+                    loadDocuments();
+                    break;
+                case 'voice':
+                    loadVoiceRecordings();
+                    break;
+                case 'consent':
+                    loadConsents();
+                    break;
+                case 'pain':
+                    loadPainHistory();
+                    updatePainChart();
+                    updateMedicationChart();
+                    break;
+                case 'vitals':
+                    loadVitalsHistory();
+                    updateVitalsChart();
+                    break;
+                case 'checklist':
+                    renderChecklists();
+                    break;
+                case 'appointments':
+                    loadAppointments();
+                    break;
+                case 'notes':
+                    loadNotes();
+                    break;
+            }
+        }
+
+        function loadAllData() {
+            loadSurgeryInfo();
+            loadDocuments();
+            loadConsents();
+            loadVoiceRecordings();
+            loadPainHistory();
+            loadVitalsHistory();
+            loadAppointments();
+            loadNotes();
+            updatePainChart();
+            updateMedicationChart();
+            updateVitalsChart();
+        }
+
+        function showNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 80px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: white;
+                padding: 15px 25px;
+                border-radius: 8px;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+                z-index: 10000;
+                font-weight: 600;
+                animation: slideDown 0.3s ease;
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'fadeOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
